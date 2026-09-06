@@ -12,6 +12,12 @@
 // Sensors
 #include "sensors_manager.h"
 
+// Pin definitions for LEDs and buzzer
+#define LED_RED     26
+#define LED_BLUE    25
+#define LED_GREEN   27
+#define BUZZER      4
+
 // ROS OBJECTS
 rcl_node_t                  node;
 rclc_support_t              support;
@@ -34,13 +40,32 @@ SensorManager sensors;
 void error_loop();
 void timer_callback(rcl_timer_t * timer, int64_t last_call_time);
 double calculate_gyro_z(double current_yaw);
+void leds_off();
+void led_red();
+void led_green();
+void led_blue();
+void buzzer_on();
+void buzzer_off();
+void buzzer_beep(int duration_ms);
+void buzzer_double_beep();
 
 // SETUP
 void setup()
 {
-  // LED for status
-  pinMode(2, OUTPUT);
-  digitalWrite(2, HIGH);
+  // LEDs and Buzzer for status
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_BLUE, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+
+  leds_off();
+  buzzer_off();
+
+
+  // Initialize status indicators
+  led_blue();
+  buzzer_beep(100);
+
 
   // Serial for debugging
   Serial.begin(115200);
@@ -64,7 +89,9 @@ void setup()
   // Sync time with ROS agent
   while (rmw_uros_sync_session(1000) != RMW_RET_OK)
   {
+    leds_off();
     delay(500);
+    led_blue();
   }
 
   // Initialize messages
@@ -88,7 +115,8 @@ void setup()
   RCCHECK(rclc_executor_add_timer(&executor, &timer));
 
   // Indicate that setup is complete
-  digitalWrite(2, LOW);
+  led_green();
+  buzzer_double_beep();
 }
 
 // LOOP
@@ -112,9 +140,10 @@ void error_loop()
   while (1)
   {
     Serial.println("Micro-ROS error!");
-    digitalWrite(2, HIGH);
+    led_red();
+    buzzer_beep(150);
     delay(1000);
-    digitalWrite(2, LOW);
+    leds_off();
     delay(1000);
   }
 }
@@ -198,4 +227,58 @@ double calculate_gyro_z(double current_yaw)
   last_time = current_time;
 
   return gyro_z;
+}
+
+// LED FUNCTIONS
+void leds_off()
+{
+  digitalWrite(LED_RED, LOW);
+  digitalWrite(LED_GREEN, LOW);
+  digitalWrite(LED_BLUE, LOW);
+}
+
+void led_red()
+{
+  digitalWrite(LED_RED, HIGH);
+  digitalWrite(LED_GREEN, LOW);
+  digitalWrite(LED_BLUE, LOW);
+}
+
+void led_green()
+{
+  digitalWrite(LED_RED, LOW);
+  digitalWrite(LED_GREEN, HIGH);
+  digitalWrite(LED_BLUE, LOW);
+}
+
+void led_blue()
+{
+  digitalWrite(LED_RED, LOW);
+  digitalWrite(LED_GREEN, LOW);
+  digitalWrite(LED_BLUE, HIGH);
+}
+
+// BUZZER FUNCTIONS
+void buzzer_on()
+{
+  digitalWrite(BUZZER, HIGH);
+}
+
+void buzzer_off()
+{
+  digitalWrite(BUZZER, LOW);
+}
+
+void buzzer_beep(int duration_ms)
+{
+  buzzer_on();
+  delay(duration_ms);
+  buzzer_off();
+}
+
+void buzzer_double_beep()
+{
+  buzzer_beep(100);
+  delay(100);
+  buzzer_beep(100);
 }
