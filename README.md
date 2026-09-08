@@ -31,7 +31,7 @@ The `esp32_sensors/` folder contains the firmware for the sensor board, includin
 
 The original work in this repository is distributed under the GNU General Public License v3.0. The complete license text is available in [LICENSE](LICENSE).
 
-The OpenRatSLAM2 package included at [`ros2_ws/src/ratslam`](ros2_ws/src/ratslam) also includes its own copy of the GNU General Public License v3.0 in [`ros2_ws/src/ratslam/LICENSE`](ros2_ws/src/ratslam/LICENSE). The license and copyright notices of that package and of the RatSLAM algorithm must be preserved when the package is used or modified.
+The original OpenRatSLAM2 repository is available at the official GitHub page: https://github.com/OpenRatSLAM2/ratslam. The upstream GNU General Public License v3.0 for the project is available at: https://github.com/OpenRatSLAM2/ratslam?tab=GPL-3.0-1-ov-file. The license and copyright notices of that package and of the RatSLAM algorithm must be preserved when the package is used or modified.
 
 ## Initialization
 
