@@ -48,7 +48,7 @@ hold on;
 plot(t2, dest_id, 'bo','LineWidth',1.1);
 hold off;
 % 
-xlabel('Tempo (s)');
+xlabel('Time (s)');
 ylabel('Template / Experience ID Number');
 % 
 % axis tight;

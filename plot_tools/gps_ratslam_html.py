@@ -5,32 +5,32 @@ import folium
 from scipy.spatial.distance import directed_hausdorff
 
 # ==========================================
-# CONFIGURAÇÕES GLOBAIS
+# GLOBAL SETTINGS
 # ==========================================
-ANGULO_ROTACAO_GRAUS = 32
+ANGLE_ROTATION_DEGREES = 32
 
 # ==========================================
-# 1. CARREGAR OS DADOS E REMOVER APENAS OUTLIERS
+# LOAD DATA AND REMOVE OUTLIERS ONLY
 # ==========================================
 gps_df = pd.read_csv('gps.csv')
 med_lat = gps_df['latitude'].median()
 med_lon = gps_df['longitude'].median()
-filtro_outliers = (np.abs(gps_df['latitude'] - med_lat) < 0.5) & \
-                  (np.abs(gps_df['longitude'] - med_lon) < 0.5)
-gps_df = gps_df[filtro_outliers].copy()
+outlier_filter = (np.abs(gps_df['latitude'] - med_lat) < 0.5) & \
+                 (np.abs(gps_df['longitude'] - med_lon) < 0.5)
+gps_df = gps_df[outlier_filter].copy()
 gps_df.reset_index(drop=True, inplace=True)
 
 top_df = pd.read_csv('nodes.csv')
 top_df.rename(columns={'id': 'node_id'}, inplace=True)
 
 if 'node_count' in top_df.columns:
-    maior_count = top_df['node_count'].max()
-    top_df = top_df[top_df['node_count'] == maior_count].copy()
+    max_count = top_df['node_count'].max()
+    top_df = top_df[top_df['node_count'] == max_count].copy()
     
 top_df.reset_index(drop=True, inplace=True)
 
 # ==========================================
-# 2. CONVERTER GPS PARA METROS (LOCAL) E ALINHAR ORIGENS (0, 0)
+# CONVERT GPS TO LOCAL METERS AND ALIGN ORIGINS (0, 0)
 # ==========================================
 R = 6378137 
 lat0_rad = radians(gps_df['latitude'].iloc[0])
@@ -55,9 +55,9 @@ top_df['x'] -= top_df['x'].iloc[0]
 top_df['y'] -= top_df['y'].iloc[0]
 
 # ==========================================
-# 3. ROTACIONAR RATSLAM COM BASE NO ÂNGULO FORNECIDO
+# ROTATE RATSLAM USING THE PROVIDED ANGLE
 # ==========================================
-rotation_angle = radians(ANGULO_ROTACAO_GRAUS)
+rotation_angle = radians(ANGLE_ROTATION_DEGREES)
 cos_theta = np.cos(rotation_angle)
 sin_theta = np.sin(rotation_angle)
 
@@ -65,7 +65,7 @@ top_df['aligned_x'] = top_df['x'] * cos_theta - top_df['y'] * sin_theta
 top_df['aligned_y'] = top_df['x'] * sin_theta + top_df['y'] * cos_theta
 
 # ==========================================
-# 4. CÁLCULO DA DISTÂNCIA DE HAUSDORFF E CAPTURA DOS ÍNDICES
+# HAUSDORFF DISTANCE CALCULATION AND INDEX CAPTURE
 # ==========================================
 coords_gps = np.column_stack((gps_df['x'], gps_df['y']))
 coords_ratslam = np.column_stack((top_df['aligned_x'], top_df['aligned_y']))
@@ -74,18 +74,18 @@ hausdorff_ab_val, idx_gps_in_ab, idx_ratslam_in_ab = directed_hausdorff(coords_g
 hausdorff_ba_val, idx_ratslam_in_ba, idx_gps_in_ba = directed_hausdorff(coords_ratslam, coords_gps)
 
 if hausdorff_ab_val >= hausdorff_ba_val:
-    distancia_hausdorff = hausdorff_ab_val
+    hausdorff_distance = hausdorff_ab_val
     idx_max_gps = idx_gps_in_ab
     idx_max_ratslam = idx_ratslam_in_ab
 else:
-    distancia_hausdorff = hausdorff_ba_val
+    hausdorff_distance = hausdorff_ba_val
     idx_max_gps = idx_gps_in_ba
     idx_max_ratslam = idx_ratslam_in_ba
 
-print(f"Distância de Hausdorff calculada: {distancia_hausdorff:.2f} metros")
+print(f"Hausdorff distance calculated: {hausdorff_distance:.2f} meters")
 
 # ==========================================
-# 5. CONVERTER RATSLAM ROTACIONADO DE VOLTA PARA LAT/LON
+# CONVERT THE ROTATED RATSLAM BACK TO LAT/LON
 # ==========================================
 top_lat, top_lon = [], []
 for index, row in top_df.iterrows():
@@ -98,9 +98,9 @@ top_df['latitude'] = top_lat
 top_df['longitude'] = top_lon
 
 # ==========================================
-# 6. GERAR O MAPA COM FOLIUM E AJUSTAR ZOOM (FIT BOUNDS)
+# GENERATE THE MAP WITH FOLIUM AND ADJUST THE ZOOM (FIT BOUNDS)
 # ==========================================
-mapa = folium.Map(tiles=None) # Removidas coordenadas iniciais e zoom estático
+mapa = folium.Map(tiles=None) 
 
 folium.TileLayer(
     tiles='http://mt0.google.com/vt/lyrs=s&hl=pt-BR&x={x}&y={y}&z={z}',
@@ -109,58 +109,58 @@ folium.TileLayer(
     max_zoom=26,
 ).add_to(mapa)
 
-coordenadas_gps = list(zip(gps_df['latitude'], gps_df['longitude']))
-coordenadas_ratslam = list(zip(top_df['latitude'], top_df['longitude']))
+coordinates_gps = list(zip(gps_df['latitude'], gps_df['longitude']))
+coordinates_ratslam = list(zip(top_df['latitude'], top_df['longitude']))
 
 fg_gps = folium.FeatureGroup(name='ground truth')
-folium.PolyLine(locations=coordenadas_gps, color='blue', weight=3, opacity=0.8).add_to(fg_gps)
+folium.PolyLine(locations=coordinates_gps, color='blue', weight=3, opacity=0.8).add_to(fg_gps)
 fg_gps.add_to(mapa)
 
 fg_ratslam = folium.FeatureGroup(name='experience map')
-folium.PolyLine(locations=coordenadas_ratslam, color='red', weight=3, opacity=0.9).add_to(fg_ratslam)
+folium.PolyLine(locations=coordinates_ratslam, color='red', weight=3, opacity=0.9).add_to(fg_ratslam)
 fg_ratslam.add_to(mapa)
 
 # ==========================================
-# 7. PLOTAR A DISTÂNCIA DE HAUSDORFF NO MAPA
+# PLOT HAUSDORFF DISTANCE ON THE MAP
 # ==========================================
-ponto_gps_max = coordenadas_gps[idx_max_gps]
-ponto_ratslam_max = coordenadas_ratslam[idx_max_ratslam]
+gps_max_point = coordinates_gps[idx_max_gps]
+ratslam_max_point = coordinates_ratslam[idx_max_ratslam]
 
 fg_hausdorff = folium.FeatureGroup(name='Hausdorff Max Distance')
 
 folium.PolyLine(
-    locations=[ponto_gps_max, ponto_ratslam_max],
+    locations=[gps_max_point, ratslam_max_point],
     color='yellow', weight=4, opacity=1.0, dash_array='8',
-    tooltip=f'Maior erro: {distancia_hausdorff:.2f}m'
+    tooltip=f'Largest error: {hausdorff_distance:.2f}m'
 ).add_to(fg_hausdorff)
 
-folium.CircleMarker(ponto_gps_max, radius=3, color='blue', fill=True, fill_opacity=1, popup='Ponto GPS').add_to(fg_hausdorff)
-folium.CircleMarker(ponto_ratslam_max, radius=3, color='red', fill=True, fill_opacity=1, popup='Ponto RatSLAM').add_to(fg_hausdorff)
+folium.CircleMarker(gps_max_point, radius=3, color='blue', fill=True, fill_opacity=1, popup='GPS point').add_to(fg_hausdorff)
+folium.CircleMarker(ratslam_max_point, radius=3, color='red', fill=True, fill_opacity=1, popup='RatSLAM point').add_to(fg_hausdorff)
 fg_hausdorff.add_to(mapa)
 
 folium.LayerControl().add_to(mapa)
 
-# CALCULAR BOUNDING BOX (Extremos para o zoom automático)
+# COMPUTE BOUNDING BOX (extremes for automatic zoom)
 min_lat = min(gps_df['latitude'].min(), top_df['latitude'].min())
 max_lat = max(gps_df['latitude'].max(), top_df['latitude'].max())
 min_lon = min(gps_df['longitude'].min(), top_df['longitude'].min())
 max_lon = max(gps_df['longitude'].max(), top_df['longitude'].max())
 
-# Manda o mapa focar exatamente nestas coordenadas
+# Tell the map to focus exactly on these coordinates
 mapa.fit_bounds([[min_lat, min_lon], [max_lat, max_lon]])
 
 # ==========================================
-# 8. LEGENDA PERSONALIZADA DO MAPA (Tamanho Automático)
+# 8. CUSTOM MAP LEGEND (Automatic Size)
 # ==========================================
-# Usando 'width: max-content' e 'height: auto' para encaixar perfeito, 
-# e 'bottom: 30px' para colar um pouco mais no canto da tela.
+# Using 'width: max-content' and 'height: auto' to fit perfectly,
+# and 'bottom: 30px' to place it slightly lower in the screen corner.
 legend_html = '''
 <div style="
     position: fixed; 
     bottom: 30px; left: 30px; width: max-content; height: auto; 
     border:2px solid grey; z-index:9999; font-size:14px;
     background-color:white; opacity: 0.9; padding: 10px; border-radius: 5px;">
-    <b style="display: block; margin-bottom: 5px;">Legenda</b>
+    <b style="display: block; margin-bottom: 5px;">Legend</b>
     <div style="margin-bottom: 3px;"><i style="background:blue; width: 12px; height: 12px; display: inline-block; margin-right: 5px; vertical-align: middle;"></i> <span style="vertical-align: middle;">ground truth</span></div>
     <div style="margin-bottom: 3px;"><i style="background:red; width: 12px; height: 12px; display: inline-block; margin-right: 5px; vertical-align: middle;"></i> <span style="vertical-align: middle;">experience map</span></div>
     <div><i style="background:yellow; width: 12px; height: 12px; display: inline-block; margin-right: 5px; vertical-align: middle;"></i> <span style="vertical-align: middle;">Max Hausdorff</span></div>
@@ -168,6 +168,6 @@ legend_html = '''
 '''
 mapa.get_root().html.add_child(folium.Element(legend_html))
 
-arquivo_saida = 'mapa_trajetorias_rotacionado.html'
-mapa.save(arquivo_saida)
-print(f"Mapa gerado com sucesso em: {arquivo_saida}")
+output_file = 'trajectory_map_comparison.html'
+mapa.save(output_file)
+print(f"Map successfully generated at: {output_file}")

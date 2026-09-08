@@ -1,15 +1,15 @@
 %% ============================================================
-%  GRAFICOS DOS PARAMETROS DO CSV
+%  PLOTS OF CSV PARAMETERS
 %
-%  Para cada parametro:
-%       - Dados
-%       - Maximo: circulo + linha tracejada
-%       - Minimo: circulo + linha tracejada
-%       - Media: linha tracejada vermelha
+%  For each parameter:
+%       - Data
+%       - Maximum: circle + dashed line
+%       - Minimum: circle + dashed line
+%       - Mean: red dashed line
 %
-%  No eixo Y:
-%       - Maximo, minimo e media sao sempre mantidos
-%       - Ticks normais muito proximos sao removidos
+%  On the Y axis:
+%       - Maximum, minimum, and mean are always kept
+%       - Very close regular ticks are removed
 % ============================================================
 
 clear;
@@ -17,36 +17,36 @@ close all;
 clc;
 
 %% ============================================================
-%  CONFIGURACAO
+%  CONFIGURATION
 % ============================================================
 
 arquivo = 'sys_stats.csv';
 
 %% ============================================================
-%  LEITURA DO CSV
+%  READ THE CSV
 % ============================================================
 
 dados = readtable(arquivo);
 
 timestamp = dados.timestamp_sec;
 
-% Tempo relativo ao primeiro registro
+% Time relative to the first record
 tempo = timestamp - timestamp(1);
 
 %% ============================================================
-%  PARAMETROS
+%  PARAMETERS
 % ============================================================
 
 parametros = {
     'cpu_usage_pct',  'CPU Usage (%)';
     'ram_usage_pct',  'RAM Usage (%)';
     'ram_usage_mb',   'RAM Usage (MB)';
-    'cpu_temp_c',     'Temperatura da CPU (°C)';
-    'cpu_freq_mhz',   'Frequencia da CPU (MHz)'
+    'cpu_temp_c',     'CPU Temperature (°C)';
+    'cpu_freq_mhz',   'CPU Frequency (MHz)'
 };
 
 %% ============================================================
-%  LOOP DOS PARAMETROS
+%  PARAMETER LOOP
 % ============================================================
 
 for i = 1:size(parametros,1)
@@ -55,19 +55,19 @@ for i = 1:size(parametros,1)
     nome_grafico  = parametros{i,2};
 
     %% ========================================================
-    %  DADOS
+    %  DATA
     % ========================================================
 
     valores = dados.(nome_variavel);
 
-    % Remover NaN
+    % Remove NaN
     indices_validos = ~isnan(valores);
 
     t = tempo(indices_validos);
     y = valores(indices_validos);
 
     %% ========================================================
-    %  MAXIMO, MINIMO E MEDIA
+    %  MAXIMUM, MINIMUM, AND MEAN
     % ========================================================
 
     [valor_max, indice_max] = max(y);
@@ -79,7 +79,7 @@ for i = 1:size(parametros,1)
     tempo_min = t(indice_min);
 
     %% ========================================================
-    %  FIGURA
+    %  FIGURE
     % ========================================================
 
     figure('Name', nome_grafico, ...
@@ -90,14 +90,14 @@ for i = 1:size(parametros,1)
     box on;
 
     %% ========================================================
-    %  DADOS
+    %  DATA
     % ========================================================
 
     h_dados = plot(t, y, ...
         'LineWidth', 1.5);
 
     %% ========================================================
-    %  LIMITES DO EIXO Y
+    %  Y-AXIS LIMITS
     % ========================================================
 
     valor_inferior = min(y);
@@ -105,7 +105,7 @@ for i = 1:size(parametros,1)
 
     faixa = valor_superior - valor_inferior;
 
-    % Caso todos os valores sejam iguais
+    % If all values are equal
     if faixa == 0
 
         if valor_superior == 0
@@ -116,7 +116,7 @@ for i = 1:size(parametros,1)
 
     end
 
-    % Margem do eixo Y
+    % Y-axis margin
     margem = 0.15 * faixa;
 
     limite_inferior = valor_inferior - margem;
@@ -125,28 +125,28 @@ for i = 1:size(parametros,1)
     ylim([limite_inferior limite_superior]);
 
     %% ========================================================
-    %  LINHA DO MAXIMO
+    %  MAXIMUM LINE
     % ========================================================
 
     h_max_linha = yline(valor_max, '--', ...
         'LineWidth', 1.2);
 
     %% ========================================================
-    %  LINHA DO MINIMO
+    %  MINIMUM LINE
     % ========================================================
 
     h_min_linha = yline(valor_min, '--', ...
         'LineWidth', 1.2);
 
     %% ========================================================
-    %  LINHA DA MEDIA
+    %  MEAN LINE
     % ========================================================
 
     h_media = yline(valor_media, '--r', ...
         'LineWidth', 2);
 
     %% ========================================================
-    %  CIRCULO DO MAXIMO
+    %  MAXIMUM CIRCLE
     % ========================================================
 
     h_max = plot(tempo_max, valor_max, 'o', ...
@@ -154,7 +154,7 @@ for i = 1:size(parametros,1)
         'LineWidth', 2);
 
     %% ========================================================
-    %  CIRCULO DO MINIMO
+    %  MINIMUM CIRCLE
     % ========================================================
 
     h_min = plot(tempo_min, valor_min, 'o', ...
@@ -162,24 +162,24 @@ for i = 1:size(parametros,1)
         'LineWidth', 2);
 
     %% ========================================================
-    %  TICKS AUTOMATICOS DO MATLAB
+    %  MATLAB AUTO TICKS
     % ========================================================
 
     ticks_originais = yticks;
 
     %% ========================================================
-    %  DISTANCIA MINIMA PARA CONSIDERAR UM TICK "PROXIMO"
+    %  MINIMUM DISTANCE TO CONSIDER A TICK "CLOSE"
     % ========================================================
 
     faixa_y = limite_superior - limite_inferior;
 
-    % 5% da faixa do eixo
-    % Pode aumentar para 0.08 ou 0.10 caso queira
-    % retirar ainda mais ticks proximos.
+    % 5% of the axis range
+    % Can increase to 0.08 or 0.10 if you want
+    % to remove even more nearby ticks.
     distancia_minima = 0.05 * faixa_y;
 
     %% ========================================================
-    %  REMOVER TICKS PROXIMOS DOS VALORES IMPORTANTES
+    %  REMOVE TICKS TOO CLOSE TO IMPORTANT VALUES
     % ========================================================
 
     valores_importantes = [ ...
@@ -193,13 +193,13 @@ for i = 1:size(parametros,1)
 
         tick = ticks_originais(k);
 
-        % Verificar distancia para minimo, media e maximo
+        % Check distance to minimum, mean, and maximum
         distancia_min = abs(tick - valor_min);
         distancia_media = abs(tick - valor_media);
         distancia_max = abs(tick - valor_max);
 
-        % Se o tick estiver longe dos tres valores,
-        % ele pode permanecer
+        % If the tick is far from the three values,
+        % it can remain
         if distancia_min > distancia_minima && ...
            distancia_media > distancia_minima && ...
            distancia_max > distancia_minima
@@ -211,7 +211,7 @@ for i = 1:size(parametros,1)
     end
 
     %% ========================================================
-    %  ADICIONAR MINIMO, MEDIA E MAXIMO
+    %  ADD MINIMUM, MEAN, AND MAXIMUM
     % ========================================================
 
     ticks_finais = [ ...
@@ -220,20 +220,20 @@ for i = 1:size(parametros,1)
         valor_media, ...
         valor_max];
 
-    % Remover duplicados
+    % Remove duplicates
     ticks_finais = unique(ticks_finais);
 
-    % Ordenar
+    % Sort
     ticks_finais = sort(ticks_finais);
 
     %% ========================================================
-    %  APLICAR TICKS
+    %  APPLY TICKS
     % ========================================================
 
     yticks(ticks_finais);
 
     %% ========================================================
-    %  FORMATACAO DOS TICKS
+    %  TICK FORMATTING
     % ========================================================
 
     diferencas = [ ...
@@ -272,16 +272,16 @@ for i = 1:size(parametros,1)
     ytickformat(formato);
 
     %% ========================================================
-    %  EIXOS
+    %  AXES
     % ========================================================
 
-    xlabel('Tempo (s)');
+    xlabel('Time (s)');
     ylabel(nome_grafico);
 
     title(nome_grafico);
 
     %% ========================================================
-    %  LEGENDA
+    %  LEGEND
     % ========================================================
 
     legend([ ...
@@ -292,16 +292,16 @@ for i = 1:size(parametros,1)
         h_max, ...
         h_min], ...
         { ...
-        'Dados', ...
-        'Maximo', ...
-        'Minimo', ...
-        'Media', ...
-        'Ponto Maximo', ...
-        'Ponto Minimo'}, ...
+        'Data', ...
+        'Maximum', ...
+        'Minimum', ...
+        'Mean', ...
+        'Maximum Point', ...
+        'Minimum Point'}, ...
         'Location', 'best');
 
-        %% ========================================================
-    %  MOSTRAR RESULTADOS NO COMMAND WINDOW
+    %% ========================================================
+    %  DISPLAY RESULTS IN THE COMMAND WINDOW
     % ========================================================
 
     fprintf('\n');
@@ -309,11 +309,11 @@ for i = 1:size(parametros,1)
     fprintf('%s\n', nome_grafico);
     fprintf('============================================================\n');
 
-    fprintf('Valor minimo : %.6f\n', valor_min);
-    fprintf('Valor medio  : %.6f\n', valor_media);
-    fprintf('Valor maximo : %.6f\n', valor_max);
+    fprintf('Minimum value : %.6f\n', valor_min);
+    fprintf('Mean value    : %.6f\n', valor_media);
+    fprintf('Maximum value : %.6f\n', valor_max);
 
-    fprintf('Tempo minimo : %.6f s\n', tempo_min);
-    fprintf('Tempo maximo : %.6f s\n', tempo_max);
+    fprintf('Minimum time  : %.6f s\n', tempo_min);
+    fprintf('Maximum time  : %.6f s\n', tempo_max);
 
 end

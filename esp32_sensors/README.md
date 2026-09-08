@@ -1,16 +1,16 @@
 # Morato ESP32 Sensors
 
-Este projeto coleta os dados dos sensores do robô Morato e publica em ROS 2 via micro-ROS.
+This project collects data from the Morato robot's sensors and publishes it to ROS 2 via micro-ROS.
 
-Ele usa:
+It uses:
 
 - ESP32
-- IMU MPU6050
-- encoder da roda
-- GPS serial
-- LEDs e buzzer para status
+- MPU6050 IMU
+- wheel encoder
+- serial GPS
+- LEDs and buzzer for status
 
-## Estrutura
+## Structure
 
 ```text
 esp32_sensors/
@@ -26,83 +26,85 @@ esp32_sensors/
 └── .gitignore
 ```
 
-## Funcionalidade do firmware
+## Firmware functionality
 
-O firmware do ESP32 é responsável por transformar os sinais dos sensores em informações úteis para o sistema ROS 2. Em operação, ele:
+The ESP32 firmware is responsible for turning sensor signals into useful information for the ROS 2 system. In operation, it:
 
-- lê a velocidade da roda por meio do encoder
-- atualiza o IMU e calcula a orientação do robô em espaço 3D
-- acessa a leitura do GPS para obter latitude e longitude
-- combina as medidas em um único conjunto de dados de sensoriamento
-- publica a odometria do robô no tópico `morato/odom`
-- publica a posição geográfica no tópico `morato/gps`
-- mantém o sistema sincronizado com o agente ROS via micro-ROS
-- indica o estado do módulo por LEDs e buzzer
+- reads wheel speed through the encoder
+- updates the IMU and calculates the robot orientation in 3D space
+- reads GPS data to obtain latitude and longitude
+- combines the measurements into a single sensing dataset
+- publishes the robot odometry on the `morato/odom` topic
+- publishes the geographic position on the `morato/gps` topic
+- keeps the system synchronized with the ROS agent via micro-ROS
+- indicates the module status through LEDs and a buzzer
 
-Essas informações são usadas por outros módulos do projeto para navegação, localização e integração com algoritmos de SLAM.
+This information is used by other project modules for navigation, localization, and integration with SLAM algorithms.
 
-## Dados publicados
+## Published data
 
-### Odometria
-O tópico `morato/odom` publica:
+### Odometry
 
-- posição
-- orientação em quaternion
-- velocidade linear
-- velocidade angular
+The `morato/odom` topic publishes:
+
+- position
+- orientation in quaternion
+- linear velocity
+- angular velocity
 
 ### GPS
-O tópico `morato/gps` publica:
+
+The `morato/gps` topic publishes:
 
 - latitude
 - longitude
-- número de satélites
+- number of satellites
 
-Observação importante: no código atual, o campo de altitude do `NavSatFix` está sendo preenchido com o número de satélites visíveis, em vez do valor real de altitude do GPS.
+Important note: in the current code, the altitude field of `NavSatFix` is being filled with the number of visible satellites instead of the actual GPS altitude value.
 
-## Arquivos principais
+## Main files
 
-- `src/main.cpp`: inicialização do ROS, criação dos publishers e loop principal
-- `src/sensors_manager.h`: definição da classe `SensorManager`
-- `src/sensors_manager.cpp`: leitura e consolidação dos sensores
-- `platformio.ini`: configuração do PlatformIO
+- `src/main.cpp`: ROS initialization, publisher creation, and main loop
+- `src/sensors_manager.h`: definition of the `SensorManager` class
+- `src/sensors_manager.cpp`: sensor reading and consolidation
+- `platformio.ini`: PlatformIO configuration
 
-## Configuração
+## Configuration
 
-Abra a pasta `esp32_sensors` no VS Code com PlatformIO instalado.
+Open the `esp32_sensors` folder in VS Code with PlatformIO installed.
 
-Compilar:
+Build:
 
 ```bash
 pio run
 ```
 
-Enviar para o ESP32:
+Upload to the ESP32:
 
 ```bash
 pio run -t upload
 ```
 
-Monitor serial:
+Serial monitor:
 
 ```bash
 pio device monitor
 ```
 
-## Execução com ROS 2
+## Running with ROS 2
 
-O micro-ROS precisa estar rodando antes do firmware:
+micro-ROS must be running before the firmware:
 
 ```bash
 ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0
 ```
 
-Depois o ESP32 publica os tópicos no ROS 2.
+After that, the ESP32 publishes the topics to ROS 2.
 
-## Observações
+## Notes
 
-- os LEDs e o buzzer indicam o status do módulo
-- o código sincroniza a sessão com o ROS ao iniciar
-- a publicação dos dados acontece em intervalos regulares por timer
+- the LEDs and buzzer indicate the module status
+- the code synchronizes the session with ROS at startup
+- data publication happens at regular intervals via timer
 
-Essa é a parte de sensores do projeto MoratSLAM, responsável por fornecer as informações que alimentam a navegação e o SLAM.
+This is the sensor part of the MoratSLAM project, responsible for providing the information that feeds navigation and SLAM.

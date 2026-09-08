@@ -1,20 +1,20 @@
 %% ============================================================
-%  ENCONTRAR MELHOR ÂNGULO DE ROTAÇÃO - RATSLAM x GPS
+%  FIND THE BEST ROTATION ANGLE - RATSLAM x GPS
 %
-%  O código:
+%  The code:
 %
-%  1 - Carrega o GPS
-%  2 - Carrega o nodes.csv
-%  3 - Descobre o MAIOR valor de node_count
-%  4 - Utiliza SOMENTE os nodes que possuem esse node_count
-%  5 - Utiliza somente x e y desses nodes
-%  6 - Procura o melhor ângulo para rotacionar o RatSLAM
+%  1 - Loads GPS
+%  2 - Loads nodes.csv
+%  3 - Finds the MAXIMUM node_count value
+%  4 - Uses ONLY the nodes with that node_count
+%  5 - Uses only x and y from those nodes
+%  6 - Searches for the best angle to rotate RatSLAM
 %
-%  IMPORTANTE:
+%  IMPORTANT:
 %
-%  NÃO é realizado alinhamento por translação.
-%  NÃO é gerado mapa alinhado.
-%  O objetivo é APENAS descobrir o melhor ângulo.
+%  NO translation alignment is performed.
+%  NO aligned map is generated.
+%  The goal is ONLY to find the best angle.
 %
 % ============================================================
 
@@ -24,16 +24,16 @@ close all;
 
 
 %% ============================================================
-% 1. CONFIGURAÇÕES
+% 1. CONFIGURATION
 % ============================================================
 
-% Arquivos
+% Files
 GPS_FILE   = 'gps.csv';
 NODES_FILE = 'nodes_odom.csv';
 
 
 %% ============================================================
-% 2. CARREGAR OS CSVs
+% 2. LOAD THE CSV FILES
 % ============================================================
 
 gps   = readtable(GPS_FILE);
@@ -41,39 +41,39 @@ nodes = readtable(NODES_FILE);
 
 
 %% ============================================================
-% 3. VERIFICAR SE AS COLUNAS NECESSÁRIAS EXISTEM
+% 3. CHECK WHETHER THE REQUIRED COLUMNS EXIST
 % ============================================================
 
 % GPS
 if ~ismember('latitude', gps.Properties.VariableNames)
-    error('A coluna "latitude" não existe no arquivo gps.csv.');
+    error('The column "latitude" does not exist in gps.csv.');
 end
 
 if ~ismember('longitude', gps.Properties.VariableNames)
-    error('A coluna "longitude" não existe no arquivo gps.csv.');
+    error('The column "longitude" does not exist in gps.csv.');
 end
 
 if ~ismember('altitude', gps.Properties.VariableNames)
-    error('A coluna "altitude" não existe no arquivo gps.csv.');
+    error('The column "altitude" does not exist in gps.csv.');
 end
 
 
 % RatSLAM
 if ~ismember('node_count', nodes.Properties.VariableNames)
-    error('A coluna "node_count" não existe no arquivo nodes.csv.');
+    error('The column "node_count" does not exist in nodes.csv.');
 end
 
 if ~ismember('x', nodes.Properties.VariableNames)
-    error('A coluna "x" não existe no arquivo nodes.csv.');
+    error('The column "x" does not exist in nodes.csv.');
 end
 
 if ~ismember('y', nodes.Properties.VariableNames)
-    error('A coluna "y" não existe no arquivo nodes.csv.');
+    error('The column "y" does not exist in nodes.csv.');
 end
 
 
 %% ============================================================
-% 4. EXTRAIR DADOS DO GPS
+% 4. EXTRACT GPS DATA
 % ============================================================
 
 latitude  = gps.latitude;
@@ -82,7 +82,7 @@ altitude  = gps.altitude;
 
 
 %% ============================================================
-% 5. REMOVER LEITURAS GPS INVÁLIDAS
+% 5. REMOVE INVALID GPS READINGS
 % ============================================================
 
 valid_gps = ~isnan(latitude) & ...
@@ -94,22 +94,22 @@ longitude = longitude(valid_gps);
 altitude  = altitude(valid_gps);
 
 
-% Verificar se existem dados
+% Check whether there is data
 if isempty(latitude)
-    error('Não existem dados GPS válidos.');
+    error('There are no valid GPS data.');
 end
 
 
 %% ============================================================
-% 6. CONVERTER GPS PARA COORDENADAS LOCAIS
+% 6. CONVERT GPS TO LOCAL COORDINATES
 %
-% A primeira posição GPS será considerada como (0,0).
+% The first GPS position will be considered as (0,0).
 % ============================================================
 
 lat0 = latitude(1);
 lon0 = longitude(1);
 
-% Raio aproximado da Terra [m]
+% Approximate Earth radius [m]
 R = 6378137;
 
 gps_x = deg2rad(longitude - lon0) .* ...
@@ -120,42 +120,42 @@ gps_y = deg2rad(latitude - lat0) .* R;
 
 
 %% ============================================================
-% 7. DESCOBRIR O ÚLTIMO node_count
+% 7. FIND THE LAST node_count
 %
-% O "último mapa" será definido pelo MAIOR valor de
-% node_count existente no arquivo nodes.csv.
+% The "last map" will be defined by the MAXIMUM value of
+% node_count present in nodes.csv.
 % ============================================================
 
 node_count = nodes.node_count;
 
-% Remover possíveis NaN
+% Remove possible NaNs
 valid_node_count = ~isnan(node_count);
 
 if ~any(valid_node_count)
-    error('Não existem valores válidos de node_count no arquivo nodes.csv.');
+    error('There are no valid node_count values in nodes.csv.');
 end
 
-% Maior node_count existente
-ultimo_node_count = max(node_count(valid_node_count));
+% Highest node_count found
+last_node_count = max(node_count(valid_node_count));
 
 
 %% ============================================================
-% 8. SELECIONAR SOMENTE O ÚLTIMO node_count
+% 8. SELECT ONLY THE LAST node_count
 %
-% Serão utilizados SOMENTE os x e y das linhas cujo
-% node_count seja igual ao maior node_count encontrado.
+% ONLY the x and y of the rows whose
+% node_count matches the highest value found will be used.
 % ============================================================
 
-selecionados = nodes.node_count == ultimo_node_count;
+selected_rows = nodes.node_count == last_node_count;
 
 
-% Extrair x e y
-node_x = nodes.x(selecionados);
-node_y = nodes.y(selecionados);
+% Extract x and y
+node_x = nodes.x(selected_rows);
+node_y = nodes.y(selected_rows);
 
 
 %% ============================================================
-% 9. REMOVER NaN DOS NODES RATSLAM
+% 9. REMOVE NaNs FROM RATSLAM NODES
 % ============================================================
 
 valid_nodes = ~isnan(node_x) & ...
@@ -166,17 +166,17 @@ node_y = node_y(valid_nodes);
 
 
 %% ============================================================
-% 10. VERIFICAR SE EXISTEM NODES
+% 10. CHECK WHETHER NODES EXIST
 % ============================================================
 
 if isempty(node_x)
-    error(['Nenhum node válido foi encontrado para ' ...
-           'node_count = %g.'], ultimo_node_count);
+    error(['No valid nodes were found for ' ...
+           'node_count = %g.'], last_node_count);
 end
 
 
 %% ============================================================
-% 11. PREPARAR OS DADOS PARA ALINHAMENTO
+% 11. PREPARE THE DATA FOR ALIGNMENT
 % ============================================================
 
 GPS = [gps_x(:), gps_y(:)];
@@ -185,12 +185,12 @@ RAT = [node_x(:), node_y(:)];
 
 
 %% ============================================================
-% 12. CENTRALIZAR OS DOIS MAPAS
+% 12. CENTER BOTH MAPS
 %
-% A centralização é utilizada SOMENTE para encontrar
-% a melhor rotação.
+% Centering is used ONLY to find
+% the best rotation.
 %
-% Não é aplicado esse deslocamento no resultado final.
+% This offset is not applied to the final result.
 % ============================================================
 
 gps_center = mean(GPS, 1);
@@ -201,15 +201,15 @@ RAT_centered = RAT - rat_center;
 
 
 %% ============================================================
-% 13. FUNÇÃO DE ERRO
+% 13. ERROR FUNCTION
 %
-% Para cada ângulo:
+% For each angle:
 %
-%   1. Rotaciona o RatSLAM
-%   2. Para cada node RatSLAM, encontra o GPS mais próximo
-%   3. Calcula o erro
+%   1. Rotates RatSLAM
+%   2. For each RatSLAM node, finds the nearest GPS point
+%   3. Computes the error
 %
-% O menor erro determina o melhor ângulo.
+% The lowest error determines the best angle.
 % ============================================================
 
 objective = @(theta) alignmentError( ...
@@ -219,12 +219,12 @@ objective = @(theta) alignmentError( ...
 
 
 %% ============================================================
-% 14. VARREDURA INICIAL DE ÂNGULOS
+% 14. INITIAL ANGLE SEARCH
 %
-% -180° até +180°
+% -180° to +180°
 %
-% 721 pontos:
-% aproximadamente 0,5° entre cada avaliação.
+% 721 points:
+% approximately 0.5° between each evaluation.
 % ============================================================
 
 theta_range = linspace(-pi, pi, 721);
@@ -240,7 +240,7 @@ end
 
 
 %% ============================================================
-% 15. ENCONTRAR O MELHOR ÂNGULO INICIAL
+% 15. FIND THE BEST INITIAL ANGLE
 % ============================================================
 
 [min_error_initial, index] = min(errors);
@@ -249,7 +249,7 @@ theta_initial = theta_range(index);
 
 
 %% ============================================================
-% 16. REFINAR O ÂNGULO
+% 16. REFINE THE ANGLE
 % ============================================================
 
 options = optimset('Display', 'off');
@@ -261,14 +261,14 @@ theta_opt = fminsearch( ...
 
 
 %% ============================================================
-% 17. CALCULAR O ERRO FINAL
+% 17. CALCULATE THE FINAL ERROR
 % ============================================================
 
 final_error = objective(theta_opt);
 
 
 %% ============================================================
-% 18. CONVERTER O ÂNGULO PARA GRAUS
+% 18. CONVERT THE ANGLE TO DEGREES
 % ============================================================
 
 theta_initial_deg = rad2deg(theta_initial);
@@ -276,37 +276,37 @@ theta_opt_deg     = rad2deg(theta_opt);
 
 
 %% ============================================================
-% 19. MOSTRAR RESULTADOS
+% 19. SHOW RESULTS
 % ============================================================
 
 fprintf('\n');
 fprintf('====================================================\n');
-fprintf('          MELHOR ÂNGULO DE ROTAÇÃO RATSLAM\n');
+fprintf('          BEST RATSLAM ROTATION ANGLE\n');
 fprintf('====================================================\n');
 
 fprintf('\n');
 
-fprintf('Último node_count encontrado : %g\n', ...
-    ultimo_node_count);
+fprintf('Last node_count found        : %g\n', ...
+    last_node_count);
 
-fprintf('Nodes RatSLAM utilizados     : %d\n', ...
+fprintf('RatSLAM nodes used           : %d\n', ...
     length(node_x));
 
-fprintf('Pontos GPS utilizados        : %d\n', ...
+fprintf('GPS points used              : %d\n', ...
     length(gps_x));
 
 fprintf('\n');
 
-fprintf('Ângulo inicial da busca      : %.6f graus\n', ...
+fprintf('Initial search angle         : %.6f degrees\n', ...
     theta_initial_deg);
 
-fprintf('Melhor ângulo encontrado     : %.6f graus\n', ...
+fprintf('Best angle found             : %.6f degrees\n', ...
     theta_opt_deg);
 
-fprintf('Erro da busca inicial        : %.6f\n', ...
+fprintf('Initial search error         : %.6f\n', ...
     min_error_initial);
 
-fprintf('Erro final                    : %.6f m²\n', ...
+fprintf('Final error                  : %.6f m²\n', ...
     final_error);
 
 fprintf('\n');
@@ -315,13 +315,13 @@ fprintf('====================================================\n');
 
 
 %% ============================================================
-% 20. FUNÇÃO DE ERRO
+% 20. ERROR FUNCTION
 % ============================================================
 
 function error_value = alignmentError(theta, RAT, GPS)
 
     % ---------------------------------------------------------
-    % Matriz de rotação
+    % Rotation matrix
     % ---------------------------------------------------------
 
     R = [cos(theta), -sin(theta);
@@ -329,14 +329,14 @@ function error_value = alignmentError(theta, RAT, GPS)
 
 
     % ---------------------------------------------------------
-    % Rotacionar RatSLAM
+    % Rotate RatSLAM
     % ---------------------------------------------------------
 
     RAT_rotated = (R * RAT')';
 
 
     % ---------------------------------------------------------
-    % Distância de cada node RatSLAM até o GPS mais próximo
+    % Distance from each RatSLAM node to the nearest GPS point
     % ---------------------------------------------------------
 
     distances = zeros(size(RAT_rotated, 1), 1);
@@ -355,7 +355,7 @@ function error_value = alignmentError(theta, RAT, GPS)
 
 
     % ---------------------------------------------------------
-    % Erro médio quadrático
+    % Mean squared error
     % ---------------------------------------------------------
 
     error_value = mean(distances.^2);

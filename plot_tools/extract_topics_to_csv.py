@@ -153,7 +153,6 @@ def export_system_stats(bag_path, topic_name, output_file):
             topic, data, timestamp = reader.read_next()
             if topic == topic_name:
                 msg = deserialize_message(data, Float64MultiArray)
-                # Verifica se a mensagem possui dados suficientes para evitar IndexError
                 if len(msg.data) >= 6:
                     writer.writerow([
                         msg.data[0], # Timestamp_sec
@@ -187,8 +186,6 @@ if __name__ == "__main__":
     topological_map_topic = '/' + args.topic_root + '/ExperienceMap/Map'
     nodes_output = output_dir / 'nodes.csv'
     links_output = output_dir / 'links.csv'
-    
-    # Novos paths e tópicos
     sys_stats_output = output_dir / 'sys_stats.csv'
     sys_stats_topic = args.stats_topic
 
@@ -199,8 +196,6 @@ if __name__ == "__main__":
         export_topological_action(args.bag_file, topological_action_topic, str(topological_action_output))
         export_robot_pose(args.bag_file, robot_pose_topic, str(robot_pose_output))
         export_topological_map(args.bag_file, topological_map_topic, str(nodes_output), str(links_output))
-        
-        # Chamada da nova função
         export_system_stats(args.bag_file, sys_stats_topic, str(sys_stats_output))
     finally:
         rclpy.shutdown()

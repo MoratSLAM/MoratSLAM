@@ -4,7 +4,7 @@ This repository contains the software, firmware, and hardware design files devel
 
 The project investigates how a neuroscience-inspired cognitive mapping system can be used for visual navigation, continuous localization, and topological mapping in real-world environments. The robot combines a Raspberry Pi, an ESP32-based sensor and motor system, a camera, wheel encoders, an IMU, and the ROS 2 implementation of OpenRatSLAM2.
 
-The `rosbag2` recording used in the project is available in the [project's Google Drive folder](https://drive.google.com/drive/folders/1168A3YzXBIVLh-FVAhgKLTRrBHHMAMwr?usp=sharing). It can be used to reproduce and analyze the experiments described in the thesis.
+The `rosbag2` recording used in the project is available in the [project's Google Drive folder](https://drive.google.com/drive/folders/1puZK2ipzJ4KoNzebD7oiGe_FvBh1Gc1U?usp=sharing). It can be used to reproduce and analyze the experiments described in the thesis.
 
 ## Repository Structure
 
@@ -19,29 +19,19 @@ The `rosbag2` recording used in the project is available in the [project's Googl
 └── ros2_ws/
 	└── src/
 		├── morato/               Robot drivers, monitoring, and visualization
-		├── ratslam/               OpenRatSLAM2 ROS 2 package
-		└── topological_msgs/      Custom ROS 2 messages
+		├── ratslam/              OpenRatSLAM2 ROS 2 package
+		└── topological_msgs/     Custom OpenratSLAM2 ROS 2 messages
 ```
 
-The `mechanical/` directory contains the files for the parts used in the project. The `electronics/` directory contains the PCB files. Both directories also contain a `docs/` directory intended for views, schematics, and related documentation.
+The `mechanical/` directory contains the files for the robot parts and structural components, while `electronics/` contains the PCB design files and documentation.
 
-The `esp32_sensors/` and `esp32_motors/` projects were developed in VS Code using the PlatformIO extension. Their project configuration files are already included, allowing PlatformIO to download the configured dependencies automatically. Any other custom or third-party libraries that are not listed in those configurations are included directly in the respective projects.
-
-Most of the repository is essential to operating the robot. The only optional ROS 2 component is the `ratslam_visualizer` node in the `morato` package. It is not required on the robot: it can be run on a PC on the same network and with the same ROS Domain ID to visualize selected OpenRatSLAM2 information in RViz.
+The `esp32_sensors/` folder contains the firmware for the sensor board, including IMU, GPS, and encoder acquisition, and the `esp32_motors/` folder contains the controller and motor actuation firmware. `plot_tools/` stores the scripts used to export ROS data, align RatSLAM with GPS, and generate the analysis plots. Each of these folders has its own README with more specific instructions and usage details: [`esp32_sensors/README.md`](esp32_sensors/README.md), [`esp32_motors/README.md`](esp32_motors/README.md), and [`plot_tools/README.md`](plot_tools/README.md).
 
 ## License and Copyright
 
 The original work in this repository is distributed under the GNU General Public License v3.0. The complete license text is available in [LICENSE](LICENSE).
 
 The OpenRatSLAM2 package included at [`ros2_ws/src/ratslam`](ros2_ws/src/ratslam) also includes its own copy of the GNU General Public License v3.0 in [`ros2_ws/src/ratslam/LICENSE`](ros2_ws/src/ratslam/LICENSE). The license and copyright notices of that package and of the RatSLAM algorithm must be preserved when the package is used or modified.
-
-All rights to the RatSLAM algorithm and its implementations are subject to the following notices and licenses:
-
-```text
-openRatSLAM Copyright (C) 2012 David Ball and Scott Heath
-RatSLAM algorithm by Michael Milford and Gordon Wyeth
-Distributed under the GNU GPL v3.
-```
 
 ## Initialization
 
@@ -57,7 +47,7 @@ Install the ROS 2 and system dependencies required by the packages. For the Open
 
 ```bash
 cd ros2_ws
-source /opt/ros/<ros-distro>/setup.bash
+source /opt/ros/$ROS_DISTRO/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
@@ -137,10 +127,7 @@ The individual Morato nodes can also be run directly when only one function is n
 ```bash
 ros2 run morato get_images
 ros2 run morato rasp_perf_monitor
-ros2 run morato ratslam_visualizer
 ```
-
-`get_images` and `rasp_perf_monitor` are robot-side nodes. `ratslam_visualizer` is optional and is intended to run on a networked PC with RViz; it is not required for the robot to operate.
 
 ## Related Documentation
 
