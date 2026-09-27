@@ -6,6 +6,12 @@ The project investigates how a neuroscience-inspired cognitive mapping system ca
 
 The `rosbag2` recording used in the project is available in the [project's Google Drive folder](https://drive.google.com/drive/folders/1puZK2ipzJ4KoNzebD7oiGe_FvBh1Gc1U?usp=sharing). It can be used to reproduce and analyze the experiments described in the thesis.
 
+## Video Demonstration (Embedded Deploy)
+
+Check out the algorithm operating in real-time in the physical world. The timelapse video below demonstrates the simultaneous execution of the 3 fundamental modules of OpenRatSLAM2 (Pose Cells, Local View Cells, and Experience Map) running **100% embedded** on the rover's Raspberry Pi 4:
+
+[![OpenRatSLAM2 Demonstration](https://img.youtube.com/vi/_61osJYgjcs/0.jpg)](https://youtu.be/_61osJYgjcs?si=uvE14MjBVqX_grQb)
+
 ## Repository Structure
 
 ```text
