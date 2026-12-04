@@ -1,6 +1,6 @@
 # MoratSLAM - RatSLAM on the Morato Robot
 
-This repository contains the software, firmware, and hardware design files developed for the undergraduate thesis on applying visual RatSLAM-based navigation to the Morato autonomous mobile robot.
+This repository contains the software, firmware, and hardware design files developed for the undergraduate thesis on applying visual RatSLAM-based navigation to the Morato autonomous mobile robot. The full thesis text is available in the [IFF Institutional Repository](http://bd.centro.iff.edu.br/jspui/handle/123456789/5496) in brazilian portuguese.
 
 The project investigates how a neuroscience-inspired cognitive mapping system can be used for visual navigation, continuous localization, and topological mapping in real-world environments. The robot combines a Raspberry Pi, an ESP32-based sensor and motor system, a camera, wheel encoders, an IMU, and the ROS 2 implementation of OpenRatSLAM2.
 
@@ -137,6 +137,7 @@ ros2 run morato rasp_perf_monitor
 
 ## Related Documentation
 
+- [Undergraduate Thesis — Full Text in brazilian portuguese](http://bd.centro.iff.edu.br/jspui/handle/123456789/5496)
 - [OpenRatSLAM2 package README](ros2_ws/src/ratslam/README.md)
 - [Repository license](LICENSE)
 - [OpenRatSLAM2 package license](ros2_ws/src/ratslam/LICENSE)
